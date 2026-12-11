@@ -1,0 +1,652 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sektion Blau-Gelb | Abstimmungsportal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --blue: #102b50;
+      --blue2: #183d68;
+      --yellow: #f5c400;
+      --bg: #091321;
+      --card: #132238;
+      --text: #f4f6fa;
+      --muted: #aab7c8;
+      --red: #d9534f;
+      --green: #2e9d69;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(120deg, #0d2340, #183d68);
+      border-bottom: 4px solid var(--yellow);
+      padding: 25px 16px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+      letter-spacing: 1px;
+    }
+    header p { color: #d8e1ed; margin: 6px 0 0; }
+    main {
+      width: min(850px, 94%);
+      margin: 25px auto 60px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid #263d59;
+      border-radius: 13px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h2 { margin-top: 0; color: var(--yellow); }
+    h3 { margin-top: 0; }
+    label {
+      display: block;
+      margin: 12px 0 5px;
+      color: #dce5f0;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #405572;
+      border-radius: 7px;
+      background: #0b1829;
+      color: white;
+      font-size: 16px;
+    }
+    textarea { min-height: 105px; resize: vertical; }
+    button {
+      border: 0;
+      border-radius: 7px;
+      padding: 12px 17px;
+      margin-top: 13px;
+      background: var(--yellow);
+      color: #142238;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--blue2);
+      color: white;
+      border: 1px solid #527096;
+    }
+    button.danger { background: var(--red); color: white; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .full { width: 100%; }
+    .muted { color: var(--muted); font-size: 14px; }
+    .hidden { display: none !important; }
+    .topline {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .tag {
+      display: inline-block;
+      background: #263d59;
+      color: #f5d65b;
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 12px;
+      margin: 3px 4px 3px 0;
+    }
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0d1b2d;
+      border: 1px solid #304762;
+      border-radius: 8px;
+      padding: 11px;
+      margin: 8px 0;
+    }
+    .option input {
+      width: auto;
+      accent-color: var(--yellow);
+    }
+    .message {
+      padding: 12px;
+      border-radius: 7px;
+      margin: 12px 0;
+      background: #263d59;
+      white-space: pre-wrap;
+    }
+    .message.error { background: #542b31; }
+    .message.success { background: #174b38; }
+    .result-row { margin: 13px 0; }
+    .result-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .bar {
+      height: 12px;
+      border-radius: 10px;
+      background: #263d59;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .bar > div {
+      height: 100%;
+      background: var(--yellow);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      padding: 25px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>SEKTION BLAU-GELB</h1>
+  <p>Internes Abstimmungsportal</p>
+</header>
+
+<main>
+  <section id="loginSection" class="card">
+    <h2>Anmelden</h2>
+    <p class="muted">Bitte melde dich mit deinem persönlichen Zugang an.</p>
+    <form id="loginForm">
+      <label for="email">E-Mail-Adresse</label>
+      <input id="email" type="email" required autocomplete="username">
+      <label for="password">Passwort</label>
+      <input id="password" type="password" required autocomplete="current-password">
+      <button class="full" type="submit">Anmelden</button>
+    </form>
+    <div id="loginMessage" aria-live="polite"></div>
+  </section>
+
+  <section id="portalSection" class="hidden">
+    <div class="card">
+      <div class="topline">
+        <div>
+          <h2>Mitgliederbereich</h2>
+          <div id="welcomeText" class="muted"></div>
+          <span id="roleTag" class="tag"></span>
+        </div>
+        <button id="logoutButton" class="secondary">Abmelden</button>
+      </div>
+    </div>
+
+    <section id="adminSection" class="card hidden">
+      <h2>Neue Umfrage erstellen</h2>
+      <p class="muted">Dieser Bereich ist ausschließlich für den Vorstand sichtbar.</p>
+      <form id="createPollForm">
+        <label for="pollTitle">Titel der Umfrage</label>
+        <input id="pollTitle" maxlength="150" required placeholder="z. B. Planung Auswärtsfahrt">
+
+        <label for="pollDescription">Beschreibung (optional)</label>
+        <textarea id="pollDescription" maxlength="1000" placeholder="Weitere Informationen zur Abstimmung"></textarea>
+
+        <label for="pollType">Art der Abstimmung</label>
+        <select id="pollType">
+          <option value="single">Einfachauswahl – eine Antwort</option>
+          <option value="multiple">Mehrfachauswahl – mehrere Antworten</option>
+        </select>
+
+        <label for="pollOptions">Antwortmöglichkeiten</label>
+        <textarea id="pollOptions" required placeholder="Ja&#10;Nein&#10;Enthaltung"></textarea>
+        <p class="muted">Jede Antwortmöglichkeit in eine eigene Zeile schreiben.</p>
+
+        <label for="pollVisibility">Ergebnisanzeige</label>
+        <select id="pollVisibility">
+          <option value="after">Ergebnisse erst nach Schließung</option>
+          <option value="live">Ergebnisse während der Abstimmung</option>
+        </select>
+
+        <label for="pollEnd">Enddatum (optional)</label>
+        <input id="pollEnd" type="datetime-local">
+
+        <button class="full" type="submit">Umfrage veröffentlichen</button>
+      </form>
+      <div id="createMessage" aria-live="polite"></div>
+    </section>
+
+    <section>
+      <h2>Aktuelle Abstimmungen</h2>
+      <div id="pollList">
+        <div class="card muted">Abstimmungen werden geladen ...</div>
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer>Sektion Blau-Gelb · Internes Mitgliederportal</footer>
+
+<script>
+const SUPABASE_URL = "https://buajnwdfdxdjhwlfcdso.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dpzMhElcnKMZRSkS0S6ZQA_Yxa5FyDJ";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let currentProfile = null;
+
+const $ = (id) => document.getElementById(id);
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function showMessage(target, message, type = "") {
+  target.innerHTML = "";
+  if (!message) return;
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = message;
+  target.appendChild(div);
+}
+
+function isExpired(poll) {
+  return Boolean(poll.ends_at && new Date(poll.ends_at).getTime() <= Date.now());
+}
+
+function formatDate(value) {
+  if (!value) return "Kein Enddatum festgelegt";
+  return new Date(value).toLocaleString("de-DE");
+}
+
+async function loadProfile(user) {
+  const { data, error } = await db
+    .from("profiles")
+    .select("id, display_name, role, active")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) throw new Error("Für diesen Zugang wurde kein Mitgliederprofil gefunden.");
+  if (!data.active) throw new Error("Dein Mitgliederzugang ist derzeit nicht aktiv.");
+
+  return data;
+}
+
+async function showPortal(user) {
+  try {
+    currentUser = user;
+    currentProfile = await loadProfile(user);
+
+    $("loginSection").classList.add("hidden");
+    $("portalSection").classList.remove("hidden");
+    $("welcomeText").textContent =
+      "Angemeldet als " + (currentProfile.display_name || user.email);
+
+    $("roleTag").textContent =
+      currentProfile.role === "admin" ? "VORSTAND" : "MITGLIED";
+
+    $("adminSection").classList.toggle(
+      "hidden",
+      currentProfile.role !== "admin"
+    );
+
+    await loadPolls();
+  } catch (error) {
+    await db.auth.signOut();
+    currentUser = null;
+    currentProfile = null;
+    $("portalSection").classList.add("hidden");
+    $("loginSection").classList.remove("hidden");
+    showMessage($("loginMessage"), error.message, "error");
+  }
+}
+
+async function loadPolls() {
+  const list = $("pollList");
+  list.textContent = "Abstimmungen werden geladen ...";
+
+  const { data: polls, error } = await db
+    .from("polls")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Fehler beim Laden: " + error.message;
+    return;
+  }
+
+  if (!polls || polls.length === 0) {
+    list.innerHTML = '<div class="card muted">Aktuell gibt es keine Abstimmungen.</div>';
+    return;
+  }
+
+  const pollIds = polls.map(p => p.id);
+
+  const { data: options, error: optionsError } = await db
+    .from("poll_options")
+    .select("*")
+    .in("poll_id", pollIds)
+    .order("position", { ascending: true });
+
+  if (optionsError) {
+    list.textContent = "Antwortmöglichkeiten konnten nicht geladen werden: " + optionsError.message;
+    return;
+  }
+
+  const { data: participations, error: participationError } = await db
+    .from("poll_participation")
+    .select("poll_id")
+    .eq("user_id", currentUser.id)
+    .in("poll_id", pollIds);
+
+  if (participationError) {
+    list.textContent = "Teilnahmestatus konnte nicht geladen werden: " + participationError.message;
+    return;
+  }
+
+  const participated = new Set((participations || []).map(p => p.poll_id));
+  const optionsByPoll = {};
+
+  (options || []).forEach(option => {
+    if (!optionsByPoll[option.poll_id]) optionsByPoll[option.poll_id] = [];
+    optionsByPoll[option.poll_id].push(option);
+  });
+
+  list.innerHTML = "";
+
+  for (const poll of polls) {
+    const pollOptions = optionsByPoll[poll.id] || [];
+    const expired = isExpired(poll);
+    const closed = !poll.is_active;
+    const alreadyVoted = participated.has(poll.id);
+    const canVote = poll.is_active && !expired && !alreadyVoted;
+    const showResults =
+      poll.results_visibility === "live" || !poll.is_active;
+
+    const card = document.createElement("article");
+    card.className = "card";
+
+    let html = `
+      <div class="topline">
+        <h3>${escapeHtml(poll.title)}</h3>
+        <span class="tag">${closed ? "Geschlossen" : expired ? "Abgelaufen" : "Offen"}</span>
+      </div>
+      <p>${escapeHtml(poll.description || "")}</p>
+      <p class="muted">Ende: ${escapeHtml(formatDate(poll.ends_at))}</p>
+      <p class="muted">${poll.poll_type === "multiple" ? "Mehrfachauswahl" : "Einfachauswahl"}</p>
+    `;
+
+    if (canVote) {
+      html += `<form class="voteForm" data-poll-id="${escapeHtml(poll.id)}">`;
+      pollOptions.forEach(option => {
+        html += `
+          <label class="option">
+            <input
+              type="${poll.poll_type === "multiple" ? "checkbox" : "radio"}"
+              name="choice-${escapeHtml(poll.id)}"
+              value="${escapeHtml(option.id)}">
+            <span>${escapeHtml(option.label)}</span>
+          </label>`;
+      });
+      html += `<button type="submit" class="full">Stimme abgeben</button></form>`;
+    } else if (alreadyVoted) {
+      html += `<div class="message success">Du hast bereits abgestimmt. Eine erneute Abstimmung ist nicht möglich.</div>`;
+    } else if (expired && !closed) {
+      html += `<div class="message">Die Abstimmungsfrist ist abgelaufen. Der Vorstand muss die Umfrage noch schließen.</div>`;
+    } else if (closed) {
+      html += `<div class="message">Diese Abstimmung ist geschlossen.</div>`;
+    }
+
+    if (showResults) {
+      html += `<div class="results" data-results-id="${escapeHtml(poll.id)}"><p class="muted">Ergebnisse werden geladen ...</p></div>`;
+    } else {
+      html += `<p class="muted">Die Ergebnisse werden nach Schließung der Umfrage angezeigt.</p>`;
+    }
+
+    if (currentProfile.role === "admin" && poll.is_active) {
+      html += `<button class="danger closePollButton" data-poll-id="${escapeHtml(poll.id)}">Umfrage schließen</button>`;
+    }
+
+    card.innerHTML = html;
+    list.appendChild(card);
+
+    if (showResults) {
+      await loadResults(poll.id, card.querySelector(".results"));
+    }
+  }
+}
+
+async function loadResults(pollId, target) {
+  const { data, error } = await db.rpc("get_poll_results", {
+    p_poll_id: pollId
+  });
+
+  if (error) {
+    target.textContent = "Ergebnisse konnten nicht geladen werden: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    target.textContent = "Noch keine Stimmen vorhanden.";
+    return;
+  }
+
+  const participantCount = Number(data[0].participant_count || 0);
+  const totalVotes = data.reduce((sum, item) => sum + Number(item.vote_count || 0), 0);
+
+  let html = `<h3>Ergebnisse</h3><p class="muted">Teilnehmende: ${participantCount} · Abgegebene Stimmen: ${totalVotes}</p>`;
+
+  data.forEach(item => {
+    const count = Number(item.vote_count || 0);
+    const percentage = totalVotes ? Math.round(count / totalVotes * 100) : 0;
+    html += `
+      <div class="result-row">
+        <div class="result-head">
+          <span>${escapeHtml(item.option_label)}</span>
+          <strong>${count} (${percentage} %)</strong>
+        </div>
+        <div class="bar"><div style="width:${percentage}%"></div></div>
+      </div>`;
+  });
+
+  target.innerHTML = html;
+}
+
+$("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  showMessage($("loginMessage"), "Anmeldung läuft ...");
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showMessage($("loginMessage"), error.message, "error");
+    return;
+  }
+
+  await showPortal(data.user);
+});
+
+$("logoutButton").addEventListener("click", async () => {
+  await db.auth.signOut();
+  currentUser = null;
+  currentProfile = null;
+  $("portalSection").classList.add("hidden");
+  $("loginSection").classList.remove("hidden");
+  $("password").value = "";
+  showMessage($("loginMessage"), "Du wurdest abgemeldet.", "success");
+});
+
+$("createPollForm").addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (!currentProfile || currentProfile.role !== "admin") {
+    showMessage($("createMessage"), "Keine Berechtigung.", "error");
+    return;
+  }
+
+  const title = $("pollTitle").value.trim();
+  const description = $("pollDescription").value.trim();
+  const pollType = $("pollType").value;
+  const visibility = $("pollVisibility").value;
+  const rawOptions = $("pollOptions").value
+    .split("\n")
+    .map(value => value.trim())
+    .filter(Boolean);
+
+  const uniqueOptions = [...new Set(rawOptions)];
+
+  if (uniqueOptions.length < 2) {
+    showMessage($("createMessage"), "Bitte mindestens zwei unterschiedliche Antwortmöglichkeiten eingeben.", "error");
+    return;
+  }
+
+  let endsAt = null;
+  if ($("pollEnd").value) {
+    const date = new Date($("pollEnd").value);
+    if (Number.isNaN(date.getTime()) || date.getTime() <= Date.now()) {
+      showMessage($("createMessage"), "Das Enddatum muss in der Zukunft liegen.", "error");
+      return;
+    }
+    endsAt = date.toISOString();
+  }
+
+  showMessage($("createMessage"), "Umfrage wird erstellt ...");
+
+  const { data: newPoll, error: pollError } = await db
+    .from("polls")
+    .insert({
+      title,
+      description,
+      poll_type: pollType,
+      results_visibility: visibility,
+      ends_at: endsAt,
+      is_active: true,
+      created_by: currentUser.id
+    })
+    .select()
+    .single();
+
+  if (pollError) {
+    showMessage($("createMessage"), "Fehler beim Erstellen: " + pollError.message, "error");
+    return;
+  }
+
+  const optionRows = uniqueOptions.map((label, index) => ({
+    poll_id: newPoll.id,
+    label,
+    position: index + 1
+  }));
+
+  const { error: optionError } = await db
+    .from("poll_options")
+    .insert(optionRows);
+
+  if (optionError) {
+    showMessage(
+      $("createMessage"),
+      "Die Umfrage wurde angelegt, aber die Antwortmöglichkeiten konnten nicht gespeichert werden. Bitte den Vorstand informieren. Fehler: " + optionError.message,
+      "error"
+    );
+    return;
+  }
+
+  $("createPollForm").reset();
+  showMessage($("createMessage"), "Die Umfrage wurde erfolgreich veröffentlicht.", "success");
+  await loadPolls();
+});
+
+$("pollList").addEventListener("submit", async event => {
+  const form = event.target.closest(".voteForm");
+  if (!form) return;
+
+  event.preventDefault();
+
+  const pollId = form.dataset.pollId;
+  const selected = [...form.querySelectorAll("input:checked")].map(input => input.value);
+
+  if (selected.length === 0) {
+    alert("Bitte wähle mindestens eine Antwort aus.");
+    return;
+  }
+
+  const button = form.querySelector("button");
+  button.disabled = true;
+  button.textContent = "Stimme wird gespeichert ...";
+
+  const { error } = await db.rpc("cast_vote", {
+    p_poll_id: pollId,
+    p_option_ids: selected
+  });
+
+  if (error) {
+    alert("Deine Stimme konnte nicht gespeichert werden: " + error.message);
+    button.disabled = false;
+    button.textContent = "Stimme abgeben";
+    return;
+  }
+
+  alert("Deine Stimme wurde erfolgreich gespeichert. Vielen Dank!");
+  await loadPolls();
+});
+
+$("pollList").addEventListener("click", async event => {
+  const button = event.target.closest(".closePollButton");
+  if (!button) return;
+
+  const pollId = button.dataset.pollId;
+
+  if (!confirm("Möchtest du diese Umfrage wirklich schließen?")) return;
+
+  button.disabled = true;
+  button.textContent = "Wird geschlossen ...";
+
+  const { error } = await db
+    .from("polls")
+    .update({ is_active: false })
+    .eq("id", pollId);
+
+  if (error) {
+    alert("Fehler beim Schließen: " + error.message);
+    button.disabled = false;
+    button.textContent = "Umfrage schließen";
+    return;
+  }
+
+  await loadPolls();
+});
+
+async function startApp() {
+  const { data, error } = await db.auth.getSession();
+
+  if (error) {
+    showMessage($("loginMessage"), error.message, "error");
+    return;
+  }
+
+  if (data.session) {
+    await showPortal(data.session.user);
+  }
+}
+
+startApp();
+</script>
+
+</body>
+</html>
