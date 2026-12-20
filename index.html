@@ -371,8 +371,7 @@ async function loadPolls() {
     const closed = !poll.is_active;
     const alreadyVoted = participated.has(poll.id);
     const canVote = poll.is_active && !expired && !alreadyVoted;
-    const showResults =
-      poll.results_visibility === "live" || !poll.is_active;
+    const showResults = poll.results_approved === true;
 
     const card = document.createElement("article");
     card.className = "card";
@@ -417,6 +416,13 @@ async function loadPolls() {
     if (currentProfile.role === "admin" && poll.is_active) {
       html += `<button class="danger closePollButton" data-poll-id="${escapeHtml(poll.id)}">Umfrage schließen</button>`;
     }
+if (
+  currentProfile.role === "admin" &&
+  !poll.is_active &&
+  poll.results_approved !== true
+) {
+  html += `<button class="approveResultsButton" data-poll-id="${escapeHtml(poll.id)}">Ergebnisse freigeben</button>`;
+}
 
     card.innerHTML = html;
     list.appendChild(card);
@@ -607,6 +613,31 @@ $("pollList").addEventListener("submit", async event => {
 });
 
 $("pollList").addEventListener("click", async event => {
+const approveButton = event.target.closest(".approveResultsButton");
+
+if (approveButton) {
+  const pollId = approveButton.dataset.pollId;
+
+  if (!confirm("Möchtest du die Ergebnisse wirklich freigeben?")) return;
+
+  approveButton.disabled = true;
+  approveButton.textContent = "Wird freigegeben ...";
+
+  const { error } = await db.rpc("approve_poll_results", {
+    p_poll_id: pollId
+  });
+
+  if (error) {
+    alert("Fehler bei der Freigabe: " + error.message);
+    approveButton.disabled = false;
+    approveButton.textContent = "Ergebnisse freigeben";
+    return;
+  }
+
+  alert("Die Ergebnisse wurden freigegeben.");
+  await loadPolls();
+  return;
+}
   const button = event.target.closest(".closePollButton");
   if (!button) return;
 
