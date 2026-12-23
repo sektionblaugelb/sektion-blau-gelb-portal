@@ -312,7 +312,91 @@ async function showPortal(user) {
       currentProfile.role !== "admin"
     );
 
+    async function loadMembershipApplications() {
+  const list = $("membershipApplications");
+  list.textContent = "Mitgliedsanträge werden geladen ...";
+
+  if (currentProfile.role !== "admin") {
+    list.textContent = "Keine Berechtigung.";
+    return;
+  }
+
+  const { data, error } = await db
+    .from("membership_applications")
+    .select("id, full_name, age, phone, email, status, created_at")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Fehler beim Laden: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    list.textContent = "Es liegen keine Mitgliedsanträge vor.";
+    return;
+  }
+
+  list.innerHTML = "";
+
+  data.forEach((application) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <h3>${escapeHtml(application.full_name)}</h3>
+      <p>Alter: ${escapeHtml(application.age)}</p>
+      <p>Handy: ${escapeHtml(application.phone)}</p>
+      <p>E-Mail: ${escapeHtml(application.email)}</p>
+      <p>Status: ${escapeHtml(application.status)}</p>
+    `;
+    if (application.status === "pending") {
+      const acceptButton = document.createElement("button");
+      acceptButton.textContent = "Annehmen";
+      acceptButton.addEventListener("click", async () => {
+        if (!confirm("Mitgliedsantrag wirklich annehmen?")) return;
+
+        const { error } = await db
+          .from("membership_applications")
+          .update({ status: "accepted" })
+          .eq("id", application.id);
+
+        if (error) {
+          alert("Fehler: " + error.message);
+          return;
+        }
+
+        alert("Antrag angenommen.");
+        await loadMembershipApplications();
+      });
+
+      const rejectButton = document.createElement("button");
+      rejectButton.textContent = "Ablehnen";
+      rejectButton.className = "danger";
+      rejectButton.addEventListener("click", async () => {
+        if (!confirm("Mitgliedsantrag wirklich ablehnen?")) return;
+
+        const { error } = await db
+          .from("membership_applications")
+          .update({ status: "rejected" })
+          .eq("id", application.id);
+
+        if (error) {
+          alert("Fehler: " + error.message);
+          return;
+        }
+
+        alert("Antrag abgelehnt.");
+        await loadMembershipApplications();
+      });
+
+      card.appendChild(acceptButton);
+      card.appendChild(rejectButton);
+    }
+    list.appendChild(card);
+  });
+}
     await loadPolls();
+    await loadMembershipApplications();
   } catch (error) {
     await db.auth.signOut();
     currentUser = null;
