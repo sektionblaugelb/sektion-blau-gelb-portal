@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sektion Blau-Gelb | Eintracht Braunschweig</title>
+<style>
+:root {
+  --blue: #102b50;
+  --yellow: #f5c400;
+  --bg: #091321;
+  --card: #132238;
+  --text: #f4f6fa;
+  --muted: #aab7c8;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+  line-height: 1.6;
+}
+header {
+  background: linear-gradient(120deg, #071a32, var(--blue));
+  border-bottom: 4px solid var(--yellow);
+  padding: 18px 5%;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+nav {
+  max-width: 1100px;
+  margin: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.logo {
+  color: var(--yellow);
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+nav a {
+  color: white;
+  text-decoration: none;
+  margin: 0 8px;
+  font-size: 14px;
+}
+nav a:hover { color: var(--yellow); }
+.hero {
+  text-align: center;
+  padding: 85px 20px;
+  background: linear-gradient(145deg, #102b50, #091321);
+}
+.hero h1 {
+  font-size: clamp(32px, 6vw, 55px);
+  margin: 0 0 15px;
+}
+.hero h1 span { color: var(--yellow); }
+.hero p {
+  color: var(--muted);
+  font-size: 18px;
+}
+.btn {
+  display: inline-block;
+  background: var(--yellow);
+  color: #101820;
+  padding: 13px 22px;
+  border-radius: 7px;
+  font-weight: bold;
+  text-decoration: none;
+  margin: 10px 6px;
+}
+.btn.secondary {
+  background: transparent;
+  color: white;
+  border: 1px solid var(--yellow);
+}
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 25px 20px 60px;
+}
+section { padding: 35px 0; }
+h2 {
+  color: var(--yellow);
+  font-size: 27px;
+  margin-top: 0;
+}
+.card {
+  background: var(--card);
+  border: 1px solid #263d59;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 15px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+.card h3 { color: var(--yellow); }
+.muted { color: var(--muted); }
+footer {
+  background: #060d18;
+  border-top: 3px solid var(--yellow);
+  padding: 25px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+footer a { color: var(--yellow); margin: 0 8px; }
+@media(max-width:600px) {
+  nav { justify-content: center; }
+  nav a { display: inline-block; margin: 5px; }
+  .hero { padding: 60px 15px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <div class="logo">SEKTION BLAU-GELB</div>
+    <div>
+      <a href="#start">Start</a>
+      <a href="#ueber-uns">Über uns</a>
+      <a href="#mitglied">Mitglied werden</a>
+      <a href="#kontakt">Kontakt</a>
+      <a href="abstimmung.html">Intern</a>
+    </div>
+  </nav>
+</header>
+
+<div class="hero" id="start">
+  <h1>SEKTION <span>BLAU-GELB</span></h1>
+  <p>Gemeinsam für Eintracht Braunschweig.</p>
+  <p>Leidenschaft. Zusammenhalt. Tradition.</p>
+  <a class="btn" href="#mitglied">Mitglied werden</a>
+  <a class="btn secondary" href="abstimmung.html">Mitglieder-Login</a>
+</div>
+
+<main>
+  <section id="ueber-uns">
+    <h2>Über unseren Fanclub</h2>
+    <div class="card">
+      <h3>Willkommen bei Sektion Blau-Gelb!</h3>
+      <p>
+        Wir sind ein Fanclub von Eintracht Braunschweig.
+        Unsere Leidenschaft gilt unserer Eintracht, den gemeinsamen
+        Stadionbesuchen und dem Zusammenhalt unter den Mitgliedern.
+      </p>
+      <p>
+        Ob Heimspiel, Auswärtsfahrt oder gemeinsame Aktionen:
+        Bei uns steht die Liebe zu Blau-Gelb im Mittelpunkt.
+      </p>
+    </div>
+  </section>
+
+  <section id="mitglied">
+    <h2>Werde Teil unserer Gemeinschaft</h2>
+    <div class="card">
+      <p>
+        Du teilst unsere Begeisterung für Eintracht Braunschweig
+        und möchtest Teil der Sektion Blau-Gelb werden?
+        Dann freuen wir uns auf deine Anfrage!
+      </p>
+      <p class="muted">
+        Unser Mitgliedsantrag und weitere Informationen
+        werden hier bereitgestellt.
+      </p>
+      <a class="btn" href="#kontakt">Mitgliedsantrag anfragen</a>
+    </div>
+  </section>
+
+  <section id="werte">
+    <h2>Unsere Werte</h2>
+    <div class="card">
+      <p>
+        Respekt, Zusammenhalt und ein verantwortungsvoller Umgang
+        miteinander gehören zu unserem Fanclub.
+      </p>
+      <p class="muted">
+        Der Wertekodex von Eintracht Braunschweig wird hier
+        als offizielles Dokument verlinkt.
+      </p>
+    </div>
+  </section>
+
+  <section id="intern">
+    <h2>Unser interner Bereich</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>Mitgliederportal</h3>
+        <p class="muted">Abstimmungen und Informationen für Mitglieder.</p>
+        <a class="btn" href="abstimmung.html">Zum Login</a>
+      </div>
+      <div class="card">
+        <h3>Vorstand</h3>
+        <p class="muted">
+          Vorstandssitzungen, Einladungen und Protokolle
+          werden in einem geschützten Bereich bereitgestellt.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section id="kontakt">
+    <h2>Kontakt</h2>
+    <div class="card">
+      <p>
+        Du hast Fragen oder möchtest unserem Fanclub beitreten?
+        Wir freuen uns auf deine Nachricht.
+      </p>
+      <p class="muted">
+        Kontaktdaten und Ansprechpartner werden hier ergänzt.
+      </p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Sektion Blau-Gelb | Eintracht Braunschweig</p>
+  <a href="#kontakt">Kontakt</a>
+  <a href="#">Impressum – folgt</a>
+  <a href="#">Datenschutz – folgt</a>
+  <p>Gemeinsam für Blau-Gelb.</p>
+</footer>
+
+</body>
+</html>
