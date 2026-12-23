@@ -357,11 +357,18 @@ async function showPortal(user) {
       acceptButton.addEventListener("click", async () => {
         if (!confirm("Mitgliedsantrag wirklich annehmen?")) return;
 
-        const { error } = await db
-  .from("membership_applications")
-  .update({ status: "approved" })
-  .eq("id", application.id);
-
+        const { data, error } = await db.functions.invoke(
+  "clever-handler",
+  {
+    body: {
+      application_id: application.id
+    }
+  }
+);
+if (data?.error) {
+  alert("Fehler: " + data.error);
+  return;
+}
 if (error) {
   alert("Fehler: " + error.message);
   return;
@@ -369,7 +376,8 @@ if (error) {
 
 alert("Antrag angenommen.");
 await loadMembershipApplications();
-
+});
+      
       const rejectButton = document.createElement("button");
       rejectButton.textContent = "Ablehnen";
       rejectButton.className = "danger";
