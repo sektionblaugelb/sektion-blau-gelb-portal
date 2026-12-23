@@ -357,7 +357,7 @@ async function showPortal(user) {
 
         const { error } = await db
           .from("membership_applications")
-          .update({ status: "accepted" })
+          .update({ status: "approved" })
           .eq("id", application.id);
 
         if (error) {
