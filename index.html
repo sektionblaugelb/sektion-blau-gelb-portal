@@ -165,17 +165,25 @@ footer a { color: var(--yellow); margin: 0 8px; }
   <section id="mitglied">
     <h2>Werde Teil unserer Gemeinschaft</h2>
     <div class="card">
-      <p>
-        Du teilst unsere Begeisterung für Eintracht Braunschweig
-        und möchtest Teil der Sektion Blau-Gelb werden?
-        Dann freuen wir uns auf deine Anfrage!
-      </p>
-      <p class="muted">
-        Unser Mitgliedsantrag und weitere Informationen
-        werden hier bereitgestellt.
-      </p>
-      <a class="btn" href="#kontakt">Mitgliedsantrag anfragen</a>
-    </div>
+  <h3>Mitgliedsantrag</h3>
+  <p>Du möchtest Mitglied der Sektion Blau-Gelb werden? Dann fülle bitte die folgenden Angaben aus.</p>
+
+  <form id="membershipForm">
+    <label for="full_name">Vor- und Nachname</label>
+    <input type="text" id="full_name" name="full_name" required>
+
+    <label for="age">Alter</label>
+    <input type="number" id="age" name="age" min="1" max="120" required>
+
+    <label for="phone">Handynummer</label>
+    <input type="tel" id="phone" name="phone" required>
+
+    <label for="email">E-Mail-Adresse</label>
+    <input type="email" id="email" name="email" required>
+
+    <button class="btn" type="submit">Mitgliedsantrag absenden</button>
+  </form>
+</div>
   </section>
 
   <section id="werte">
@@ -231,6 +239,57 @@ footer a { color: var(--yellow); margin: 0 8px; }
   <a href="#">Datenschutz – folgt</a>
   <p>Gemeinsam für Blau-Gelb.</p>
 </footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://buajnwdfdxdjhwlfcdso.supabase.co";
+const SUPABASE_KEY = "sb_publishable_dpzMhElcnKMZRSkS0S6ZQA_Yxa5FyDJ";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const membershipForm = document.getElementById("membershipForm");
+
+membershipForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const submitButton = membershipForm.querySelector(
+    'button[type="submit"]'
+  );
+
+  submitButton.disabled = true;
+  submitButton.textContent = "Wird gesendet ...";
+
+  const application = {
+    full_name: document.getElementById("full_name").value.trim(),
+    age: Number(document.getElementById("age").value),
+    phone: document.getElementById("phone").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    status: "pending"
+  };
+
+  const { error } = await supabaseClient
+    .from("membership_applications")
+    .insert([application]);
+
+  if (error) {
+    alert("Der Antrag konnte leider nicht gesendet werden. Bitte versuche es erneut.");
+    console.error(error);
+    submitButton.disabled = false;
+    submitButton.textContent = "Mitgliedsantrag absenden";
+    return;
+  }
+
+  alert("Vielen Dank! Dein Mitgliedsantrag wurde erfolgreich eingereicht und wird vom Vorstand geprüft.");
+
+  membershipForm.reset();
+  submitButton.disabled = false;
+  submitButton.textContent = "Mitgliedsantrag absenden";
+});
+</script>
 
 </body>
 </html>
