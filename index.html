@@ -303,7 +303,7 @@ membershipForm.addEventListener("submit", async function(event) {
     .insert([application]);
 
   if (error) {
-    alert("Der Antrag konnte leider nicht gesendet werden. Bitte versuche es erneut.");
+    alert("Supabase-Fehler: " + error.message);
     console.error(error);
     submitButton.disabled = false;
     submitButton.textContent = "Mitgliedsantrag absenden";
