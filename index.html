@@ -196,20 +196,32 @@ footer a { color: var(--yellow); margin: 0 8px; }
   <p>Du möchtest Mitglied der Sektion Blau-Gelb werden? Dann fülle bitte die folgenden Angaben aus.</p>
 
   <form id="membershipForm">
-    <label for="full_name">Vor- und Nachname</label>
-    <input type="text" id="full_name" name="full_name" required>
+  <label for="full_name">Vor- und Nachname</label>
+  <input type="text" id="full_name" name="full_name" required>
 
-    <label for="age">Alter</label>
-    <input type="number" id="age" name="age" min="1" max="120" required>
+  <label for="birth_date">Geburtsdatum</label>
+  <input type="date" id="birth_date" name="birth_date" required>
 
-    <label for="phone">Handynummer</label>
-    <input type="tel" id="phone" name="phone" required>
+  <label for="street">Straße</label>
+  <input type="text" id="street" name="street" required>
 
-    <label for="email">E-Mail-Adresse</label>
-    <input type="email" id="email" name="email" required>
+  <label for="house_number">Hausnummer</label>
+  <input type="text" id="house_number" name="house_number" required>
 
-    <button class="btn" type="submit">Mitgliedsantrag absenden</button>
-  </form>
+  <label for="postal_code">Postleitzahl</label>
+  <input type="text" id="postal_code" name="postal_code" required>
+
+  <label for="city">Wohnort</label>
+  <input type="text" id="city" name="city" required>
+
+  <label for="phone">Handynummer</label>
+  <input type="tel" id="phone" name="phone" required>
+
+  <label for="email">E-Mail-Adresse</label>
+  <input type="email" id="email" name="email" required>
+
+  <button class="btn" type="submit">Mitgliedsantrag absenden</button>
+</form>
 </div>
   </section>
 
@@ -290,12 +302,31 @@ membershipForm.addEventListener("submit", async function(event) {
   submitButton.disabled = true;
   submitButton.textContent = "Wird gesendet ...";
 
-  const application = {
-    full_name: document.getElementById("full_name").value.trim(),
-    age: Number(document.getElementById("age").value),
-    phone: document.getElementById("phone").value.trim(),
-    email: document.getElementById("email").value.trim(),
-    status: "pending"
+  const birthDate = document.getElementById("birth_date").value;
+const today = new Date();
+const birth = new Date(birthDate + "T00:00:00");
+
+let age = today.getFullYear() - birth.getFullYear();
+
+if (
+  today.getMonth() < birth.getMonth() ||
+  (today.getMonth() === birth.getMonth() &&
+   today.getDate() < birth.getDate())
+) {
+  age--;
+}
+
+const application = {
+  full_name: document.getElementById("full_name").value.trim(),
+  age: age,
+  birth_date: birthDate,
+  street: document.getElementById("street").value.trim(),
+  house_number: document.getElementById("house_number").value.trim(),
+  postal_code: document.getElementById("postal_code").value.trim(),
+  city: document.getElementById("city").value.trim(),
+  phone: document.getElementById("phone").value.trim(),
+  email: document.getElementById("email").value.trim(),
+  status: "pending"
   };
 
   const { error } = await supabaseClient
