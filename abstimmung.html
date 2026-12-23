@@ -323,7 +323,7 @@ async function showPortal(user) {
 
   const { data, error } = await db
     .from("membership_applications")
-    .select("id, full_name, age, phone, email, status, created_at")
+    .select("id, full_name, age, birth_date, street, house_number, postal_code, city, phone, email, status, created_at")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -344,10 +344,12 @@ async function showPortal(user) {
 
     card.innerHTML = `
       <h3>${escapeHtml(application.full_name)}</h3>
-      <p>Alter: ${escapeHtml(application.age)}</p>
-      <p>Handy: ${escapeHtml(application.phone)}</p>
-      <p>E-Mail: ${escapeHtml(application.email)}</p>
-      <p>Status: ${escapeHtml(application.status)}</p>
+<p>Geburtsdatum: ${escapeHtml(application.birth_date)}</p>
+<p>Alter: ${escapeHtml(application.age)} Jahre</p>
+<p>Anschrift: ${escapeHtml(application.street)} ${escapeHtml(application.house_number)}, ${escapeHtml(application.postal_code)} ${escapeHtml(application.city)}</p>
+<p>Handy: ${escapeHtml(application.phone)}</p>
+<p>E-Mail: ${escapeHtml(application.email)}</p>
+<p>Status: ${escapeHtml(application.status)}</p>
     `;
     if (application.status === "pending") {
       const acceptButton = document.createElement("button");
