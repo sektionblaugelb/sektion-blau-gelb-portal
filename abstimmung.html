@@ -170,6 +170,12 @@
       <input id="password" type="password" required autocomplete="current-password">
       <button class="full" type="submit">Anmelden</button>
     </form>
+    <p style="text-align:center; margin-top:15px;">
+  <a href="#" id="forgotPassword"
+     style="color:#f5c400; text-decoration:none;">
+    Passwort vergessen?
+  </a>
+</p>
     <div id="loginMessage" aria-live="polite"></div>
   </section>
 
@@ -765,6 +771,76 @@ if (approveButton) {
   }
 
   await loadPolls();
+});
+
+// LOGIN-FUNKTION
+$("loginForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  showMessage($("loginMessage"), "Anmeldung läuft ...");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) {
+    showMessage(
+      $("loginMessage"),
+      "Anmeldung fehlgeschlagen: " + error.message,
+      "error"
+    );
+    return;
+  }
+
+  try {
+    await showPortal(data.user);
+  } catch (profileError) {
+    await db.auth.signOut();
+    showMessage(
+      $("loginMessage"),
+      profileError.message,
+      "error"
+    );
+  }
+});
+
+// PASSWORT VERGESSEN
+$("forgotPassword").addEventListener("click", async (event) => {
+  event.preventDefault();
+
+  const email = $("email").value.trim();
+
+  if (!email) {
+    showMessage(
+      $("loginMessage"),
+      "Bitte gib zuerst deine E-Mail-Adresse ein.",
+      "error"
+    );
+    return;
+  }
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: "https://sektionblaugelb.de/passwort-setzen.html"
+  });
+
+  if (error) {
+    showMessage(
+      $("loginMessage"),
+      "Fehler: " + error.message,
+      "error"
+    );
+    return;
+  }
+
+  showMessage(
+    $("loginMessage"),
+    "Eine E-Mail zum Zurücksetzen des Passworts wurde versendet.",
+    "success"
+  );
 });
 
 async function startApp() {
