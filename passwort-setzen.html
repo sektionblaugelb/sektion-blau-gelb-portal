@@ -191,43 +191,6 @@
   return true;
 }
 
-    const accessToken = params.get("access_token");
-    const refreshToken = params.get("refresh_token");
-    const type = params.get("type");
-
-    if (accessToken && refreshToken) {
-      const { error } = await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken
-      });
-
-      if (error) {
-        meldung.textContent = error.message;
-        return false;
-      }
-
-      history.replaceState(
-        null,
-        "",
-        location.pathname
-      );
-
-      return true;
-    }
-
-    const { data: { session }, error } =
-      await supabase.auth.getSession();
-
-    if (error || !session) {
-      meldung.textContent =
-        "Einladungslink ungültig oder abgelaufen. Bitte fordere eine neue Einladung an.";
-
-      return false;
-    }
-
-    return true;
-  }
-
   form.addEventListener("submit", async function(e) {
     e.preventDefault();
 
