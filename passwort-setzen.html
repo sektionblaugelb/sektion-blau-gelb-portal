@@ -158,7 +158,38 @@
   const button = document.getElementById("speichern");
 
   async function pruefeEinladung() {
-    const params = new URLSearchParams(location.hash.substring(1));
+  const params = new URLSearchParams(location.hash.substring(1));
+
+  const accessToken = params.get("access_token");
+  const refreshToken = params.get("refresh_token");
+  const type = params.get("type");
+
+  if (accessToken && refreshToken) {
+    const { error } = await supabase.auth.setSession({
+      access_token: accessToken,
+      refresh_token: refreshToken
+    });
+
+    if (error) {
+      meldung.textContent = error.message;
+      return false;
+    }
+
+    history.replaceState(null, "", location.pathname);
+    return true;
+  }
+
+  const { data: { session }, error } =
+    await supabase.auth.getSession();
+
+  if (error || !session) {
+    meldung.textContent =
+      "Der Link ist ungültig oder abgelaufen. Bitte fordere eine neue E-Mail an.";
+    return false;
+  }
+
+  return true;
+}
 
     const accessToken = params.get("access_token");
     const refreshToken = params.get("refresh_token");
