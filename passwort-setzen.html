@@ -157,12 +157,28 @@
   const meldung = document.getElementById("meldung");
   const button = document.getElementById("speichern");
 
-  async function pruefeEinladung() {
-  const params = new URLSearchParams(location.hash.substring(1));
+async function pruefeEinladung() {
+  const params = new URLSearchParams(window.location.search);
+  const hashParams = new URLSearchParams(
+    window.location.hash.substring(1)
+  );
 
-  const accessToken = params.get("access_token");
-  const refreshToken = params.get("refresh_token");
-  const type = params.get("type");
+  const code = params.get("code");
+
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+    if (error) {
+      meldung.textContent = error.message;
+      return false;
+    }
+
+    history.replaceState(null, "", location.pathname);
+    return true;
+  }
+
+  const accessToken = hashParams.get("access_token");
+  const refreshToken = hashParams.get("refresh_token");
 
   if (accessToken && refreshToken) {
     const { error } = await supabase.auth.setSession({
