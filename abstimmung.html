@@ -232,7 +232,19 @@
 <div id="membershipApplications">
   <p class="muted">Mitgliedsanträge werden geladen ...</p>
 </div>
+<hr>
+<h2>Mitglieder-Passwort setzen</h2>
+<form id="setMemberPasswordForm">
+  <label for="memberUserId">Benutzer-ID</label>
+  <input id="memberUserId" required>
 
+  <label for="newMemberPassword">Neues Passwort</label>
+  <input id="newMemberPassword" type="password"
+         minlength="8" required>
+
+  <button type="submit">Passwort setzen</button>
+</form>
+<div id="passwordAdminMessage" aria-live="polite"></div>
 </section>
     </section>
 
@@ -328,9 +340,7 @@ async function showPortal(user) {
   }
 
   const { data, error } = await db
-    .from("membership_applications")
     .select("id, full_name, age, birth_date, street, house_number, postal_code, city, phone, email, status, created_at")
-    .order("created_at", { ascending: false });
 
   if (error) {
     list.textContent = "Fehler beim Laden: " + error.message;
@@ -842,7 +852,34 @@ $("forgotPassword").addEventListener("click", async (event) => {
     "success"
   );
 });
+$("setMemberPasswordForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
 
+  if (!currentProfile || currentProfile.role !== "admin") {
+    showMessage($("passwordAdminMessage"), "Keine Berechtigung.", "error");
+    return;
+  }
+
+  const user_id = $("memberUserId").value.trim();
+  const password = $("newMemberPassword").value;
+
+  const { data, error } = await db.functions.invoke("set-member-password", {
+    body: { user_id, password }
+  });
+
+  if (error) {
+    showMessage($("passwordAdminMessage"), "Fehler: " + error.message, "error");
+    return;
+  }
+
+  if (data?.error) {
+    showMessage($("passwordAdminMessage"), "Fehler: " + data.error, "error");
+    return;
+  }
+
+  showMessage($("passwordAdminMessage"), "Passwort wurde erfolgreich gesetzt.", "success");
+  $("setMemberPasswordForm").reset();
+});
 async function startApp() {
   const { data, error } = await db.auth.getSession();
 
