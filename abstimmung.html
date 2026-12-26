@@ -340,7 +340,8 @@ async function showPortal(user) {
   }
 
   const { data, error } = await db
-    .select("id, full_name, age, birth_date, street, house_number, postal_code, city, phone, email, status, created_at")
+  .from("membership_applications")
+  .select("id, full_name, age, birth_date, street, house_number, postal_code, city, phone, email, status, created_at")
 
   if (error) {
     list.textContent = "Fehler beim Laden: " + error.message;
